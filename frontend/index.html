@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="nav"><a class="brand" href="#top" id="course">Course Portal</a>
+  <nav><a href="#materials">Materials</a><a href="#events">Events</a><a href="#join">Get SMS alerts</a><a href="teacher.html">Teacher</a></nav></header>
+<main id="top">
+  <section class="hero">
+    <canvas id="bg" aria-hidden="true"></canvas>
+    <div class="hero-copy">
+      <p class="eyebrow">Your course, always up to date</p>
+      <h1>Notes, slides and events in one place.</h1>
+      <p>New material shows up here the moment it is uploaded, and you get a text message too.</p>
+      <a class="btn" href="#materials">Browse materials</a> <a class="btn ghost light" href="#join">Get SMS alerts</a>
+      <div class="stats"><div><b id="sMat">0</b><span>materials</span></div><div><b id="sEv">0</b><span>events and activities</span></div><div><b id="sUp">0</b><span>coming up</span></div></div>
+    </div>
+  </section>
+
+  <section id="materials" class="wrap">
+    <h2>Course material</h2>
+    <div class="toolbar"><input id="q" type="search" placeholder="Search materials" aria-label="Search materials"><select id="cat" aria-label="Filter by topic"></select></div>
+    <div id="mats" class="grid"></div>
+  </section>
+
+  <section id="events" class="wrap alt">
+    <h2>Events and activities</h2>
+    <ul id="evs" class="timeline"></ul>
+  </section>
+
+  <section id="join-wrap" class="wrap">
+    <form id="join" class="card narrow">
+      <h2>Get an SMS for every update</h2>
+      <p>We text you when new material, an event or an activity is posted. Only your teacher can see your number.</p>
+      <label>Your name<input id="jn" required maxlength="60" autocomplete="name"></label>
+      <label>Mobile number<input id="jp" type="tel" required placeholder="9876543210 or +919876543210" autocomplete="tel"></label>
+      <label class="check"><input type="checkbox" required> I agree to receive course SMS alerts on this number.</label>
+      <button class="btn" type="submit">Join alerts</button>
+      <p class="note" id="joinMsg" role="status"></p>
+    </form>
+  </section>
+</main>
+<footer>Figures and dates come from your teacher. Check the portal for the latest.</footer>
+
+<dialog id="gate"><form id="gateForm" method="dialog">
+  <h2>Enter class code</h2><p>Your teacher shared a code for this course.</p>
+  <label>Class code<input id="code" required autocomplete="off"></label><button class="btn" type="submit">Continue</button></form></dialog>
+
+<script src="js/config.js"></script><script src="js/common.js"></script><script src="js/canvas.js"></script><script src="js/app.js"></script>
+</body>
+</html>

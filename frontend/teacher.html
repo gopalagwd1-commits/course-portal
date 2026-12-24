@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Teacher | Course Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="teacher">
+<header class="nav"><a class="brand" href="index.html">Back to portal</a><nav><button class="btn ghost small" id="out" type="button">Sign out</button></nav></header>
+<main class="wrap">
+  <form id="login" class="card narrow">
+    <h2>Teacher sign in</h2>
+    <label>Email<input id="em" type="email" required autocomplete="username"></label>
+    <label>Password<input id="pw" type="password" required autocomplete="current-password"></label>
+    <button class="btn" type="submit">Sign in</button><p class="note err" id="loginMsg" role="alert"></p>
+  </form>
+
+  <div id="dash" hidden>
+    <div class="stats dark" id="sum"></div>
+    <div class="two">
+      <form id="mForm" class="card"><h2>Upload material</h2>
+        <label>Title<input name="title" required maxlength="120"></label>
+        <label>Description<textarea name="description" maxlength="500" rows="2"></textarea></label>
+        <label>Topic or week<input name="category" maxlength="40" placeholder="Week 3"></label>
+        <label>File (PDF, Word, PowerPoint, Excel, ZIP, images, up to 15 MB)<input name="file" type="file"></label>
+        <label>or a link<input name="link" type="url" placeholder="https://"></label>
+        <label class="check"><input type="checkbox" name="notifyBox" checked> Send SMS to all students</label>
+        <progress max="100" value="0" hidden></progress>
+        <button class="btn" type="submit">Publish</button></form>
+      <form id="eForm" class="card"><h2>Add event or activity</h2>
+        <label>Title<input name="title" required maxlength="120"></label>
+        <label>Type<select name="kind"><option value="event">Event</option><option value="activity">Activity</option></select></label>
+        <label>Date and time<input name="when" type="datetime-local" required></label>
+        <label>Venue<input name="venue" maxlength="120"></label>
+        <label>Details<textarea name="description" maxlength="500" rows="2"></textarea></label>
+        <label class="check"><input type="checkbox" name="notifyBox" checked> Send SMS to all students</label>
+        <button class="btn" type="submit">Publish</button></form>
+    </div>
+    <div class="two">
+      <div class="card"><h2>Materials</h2><ul class="rows" id="mList"></ul></div>
+      <div class="card"><h2>Events and activities</h2><ul class="rows" id="eList"></ul></div>
+    </div>
+    <div class="card"><h2>Students</h2>
+      <form id="sForm" class="inline"><input id="sn" placeholder="Name" required><input id="sp" type="tel" placeholder="Mobile number" required><button class="btn small" type="submit">Add student</button></form>
+      <div class="scroll"><table><thead><tr><th>Name</th><th>Mobile</th><th>Joined</th><th></th></tr></thead><tbody id="stuBody"></tbody></table></div></div>
+    <div class="card"><h2>Recent SMS</h2><ul class="rows" id="logs"></ul></div>
+  </div>
+</main>
+<script src="js/config.js"></script><script src="js/common.js"></script><script src="js/teacher.js"></script>
+</body>
+</html>
