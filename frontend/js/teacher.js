@@ -48,3 +48,4 @@ $('#sForm').addEventListener('submit', async e => {
   try { await api('/api/admin/students', { method: 'POST', auth: 1, json: { name: $('#sn').value, phone: $('#sp').value } }); e.target.reset(); toast('Student added'); load(); } catch (err) { toast(err.message, 'err'); }
 });
 view();
+api('/api/info').then(i => { $('#maxMb').textContent = i.maxMb; }).catch(() => {});

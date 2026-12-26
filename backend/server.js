@@ -1,6 +1,6 @@
 require('dotenv').config();
 const express = require('express'), cors = require('cors'), multer = require('multer');
-const jwt = require('jsonwebtoken'), bcrypt = require('bcryptjs'), path = require('path');
+const jwt = require('jsonwebtoken'), bcrypt = require('bcryptjs'), path = require('path'), fs = require('fs'), os = require('os');
 const { MongoClient, ObjectId, GridFSBucket } = require('mongodb');
 const E = process.env, PORT = E.PORT || 5000, CC = E.DEFAULT_COUNTRY_CODE || '+91', COURSE = E.COURSE_NAME || 'Course';
 for (const k of ['MONGODB_URI', 'JWT_SECRET', 'TEACHER_EMAIL', 'TEACHER_PASSWORD']) if (!E[k]) { console.error(`Missing ${k} in .env`); process.exit(1); }
@@ -8,7 +8,8 @@ for (const k of ['MONGODB_URI', 'JWT_SECRET', 'TEACHER_EMAIL', 'TEACHER_PASSWORD
 const app = express();
 app.use(cors({ origin: E.FRONTEND_ORIGIN ? E.FRONTEND_ORIGIN.split(',').map(s => s.trim()) : true }));
 app.use(express.json({ limit: '100kb' }));
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 15 * 1024 * 1024 } });
+const MAX_MB = Number(E.MAX_UPLOAD_MB) || 100;   // uploads are written to a temp file, then streamed into MongoDB, so large files do not fill memory
+const upload = multer({ dest: os.tmpdir(), limits: { fileSize: MAX_MB * 1024 * 1024 } });
 const OK_EXT = /\.(pdf|docx?|pptx?|xlsx?|txt|zip|png|jpe?g|csv|mp4)$/i;
 const teacherHash = bcrypt.hashSync(E.TEACHER_PASSWORD, 10);
 const clients = new Set(); let db, bucket;
@@ -58,7 +59,7 @@ async function notifyAll(body, ref) {
 const notify = (body, ref) => notifyAll(body, ref).catch(e => console.error('SMS batch failed:', e.message));
 
 /* ---- Public ---- */
-app.get('/api/info', (q, s) => s.json({ course: COURSE, needsCode: !!E.CLASS_CODE }));
+app.get('/api/info', (q, s) => s.json({ course: COURSE, needsCode: !!E.CLASS_CODE, maxMb: MAX_MB }));
 
 app.get('/api/stream', gate, (q, s) => {
   s.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
@@ -112,6 +113,7 @@ app.post('/api/admin/students', auth, wrap(addStudent));
 app.delete('/api/admin/students/:id', auth, wrap(async (q, s) => { await db.collection('students').deleteOne({ _id: oid(q.params.id) }); s.json({ ok: true }); }));
 
 app.post('/api/materials', auth, upload.single('file'), wrap(async (q, s) => {
+  if (q.file) s.on('finish', () => fs.unlink(q.file.path, () => {}));   // always remove the temp file
   const b = q.body, title = clean(b.title, 120), link = clean(b.link, 300);
   if (!title) return bad(s, 'Title is required');
   if (link && !/^https?:\/\//.test(link)) return bad(s, 'Link must start with http:// or https://');
@@ -122,7 +124,8 @@ app.post('/api/materials', auth, upload.single('file'), wrap(async (q, s) => {
     fileName = path.basename(q.file.originalname);
     fileId = await new Promise((ok, no) => {
       const u = bucket.openUploadStream(fileName, { metadata: { type: q.file.mimetype } });
-      u.on('error', no).on('finish', () => ok(u.id)); u.end(q.file.buffer);
+      u.on('error', no).on('finish', () => ok(u.id));
+      fs.createReadStream(q.file.path).on('error', no).pipe(u);
     });
   }
   const doc = { title, description: clean(b.description, 500), category: clean(b.category, 40) || 'General', link, fileId, fileName, size: q.file ? q.file.size : 0, createdAt: new Date() };
@@ -154,7 +157,7 @@ app.delete('/api/:kind(materials|events)/:id', auth, wrap(async (q, s) => {
 
 app.use((err, q, s, n) => {
   console.error(err.message);
-  s.status(err.code === 'LIMIT_FILE_SIZE' ? 413 : 500).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'File is over 15 MB' : 'Server error' });
+  s.status(err.code === 'LIMIT_FILE_SIZE' ? 413 : 500).json({ error: err.code === 'LIMIT_FILE_SIZE' ? `File is over ${MAX_MB} MB` : 'Server error' });
 });
 
 MongoClient.connect(E.MONGODB_URI).then(async c => {
